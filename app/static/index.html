@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HisaabSaathi – Your Work. Your Income. Your Voice.</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23066f64'/><text x='50' y='67' font-size='56' text-anchor='middle' fill='white'>₹</text></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">HisaabSaathi – Your Work. Your Income. Your Voice.</p>
+        <h1>HisaabSaathi</h1>
+        <p id="subtitleText" class="muted subtitle">உங்கள் வேலை • உங்கள் வருமானம் • உங்கள் குரல்</p>
+      </div>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language selection">
+          <button id="langTa" type="button" class="lang-btn" aria-pressed="true">தமிழ்</button>
+          <button id="langEn" type="button" class="lang-btn" aria-pressed="false">English</button>
+        </div>
+        <button id="ttsToggle" type="button" class="pill-btn" aria-pressed="true">
+          <span aria-hidden="true">🔊</span>
+          <span id="ttsLabel">குரல் பதில்: ஆம்</span>
+        </button>
+        <span id="healthBadge" class="pill">தமிழ்</span>
+      </div>
+    </header>
+
+    <nav class="quick-nav" aria-label="Sections">
+      <a id="navVoice" href="#voiceSection" class="nav-pill">🎙️ குரல் பதிவு</a>
+      <a id="navSummary" href="#summarySection" class="nav-pill">📊 மாதச் சுருக்கம்</a>
+      <a id="navEmployers" href="#employersSection" class="nav-pill">🏠 முதலாளிகள்</a>
+      <a id="navHistory" href="#historySection" class="nav-pill">🧾 வரலாறு</a>
+    </nav>
+
+    <div id="globalStatus" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <section id="voiceSection" class="hero" aria-labelledby="voiceHeading">
+      <h2 id="voiceHeading" class="hero-title">வணக்கம்! இன்று என்ன பதிவு செய்ய வேண்டும்?</h2>
+
+      <button id="mic" type="button" class="mic" aria-pressed="false">
+        <span class="mic-icon" aria-hidden="true">🎙️</span>
+        <span id="micLabel">பேச தொடங்குங்கள்</span>
+      </button>
+
+      <p id="voiceStatus" class="status" role="status" aria-live="polite">
+        மைக்ரோஃபோனை அழுத்தி தமிழில் பேசுங்கள் அல்லது கீழே தட்டச்சு செய்யுங்கள்
+      </p>
+
+      <form id="voiceForm" class="voice-form" novalidate>
+        <div class="field">
+          <label id="voiceInputLabel" for="voiceInput">குரல் உரை (தேவைப்பட்டால் திருத்தவும்)</label>
+          <textarea
+            id="voiceInput"
+            name="text"
+            rows="2"
+            required
+            maxlength="500"
+            data-error="voiceInputError"
+            placeholder="உதாரணம்: இன்று பிரியா வீட்டில் வேலை செய்தேன்"
+          ></textarea>
+          <div id="voiceInputError" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> <span id="voiceInputErrorText">முதலில் பேசவும் அல்லது கட்டளையைத் தட்டச்சு செய்யவும்.</span>
+          </div>
+        </div>
+
+        <div class="voice-actions">
+          <button id="previewVoice" type="submit" class="primary">கட்டளையைப் பரிசீலி</button>
+          <button id="clearVoice" type="button" class="ghost">அழி</button>
+        </div>
+      </form>
+
+      <div id="voicePreviewCard" class="preview-card" hidden aria-live="polite">
+        <p id="previewEyebrow" class="preview-eyebrow">பதிவு உறுதிப்படுத்தல்</p>
+        <p id="voicePreviewText" class="preview-text"></p>
+        <div class="preview-actions">
+          <button id="confirmVoiceBtn" type="button" class="primary">✓ உறுதிசெய்து சேமி</button>
+          <button id="cancelVoiceBtn" type="button" class="ghost">✕ திருத்து / ரத்து</button>
+        </div>
+      </div>
+
+      <div class="examples" aria-label="Sample commands">
+        <span id="examplesLabel" class="examples-label">மாதிரி தமிழ் கட்டளைகள் (தட்டிப் பாருங்கள்):</span>
+        <div id="exampleChips" class="chips"></div>
+      </div>
+
+      <p id="reply" class="reply" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="summarySection" class="panel" aria-labelledby="summaryHeading">
+      <div class="sectionhead">
+        <div>
+          <h2 id="summaryHeading">மாதச் சுருக்கம்</h2>
+          <p id="monthLabel" class="muted month-label"></p>
+        </div>
+        <div class="sectionhead-actions">
+          <button id="openEntryModal" type="button" class="ghost">+ புதிய பதிவு</button>
+          <button id="refresh" type="button" class="ghost">புதுப்பி ↻</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <small id="statIncomeLabel">மாத வருமானம்</small>
+          <strong id="monthlyIncome">₹0</strong>
+        </div>
+        <div class="stat-card">
+          <small id="statDaysLabel">மொத்த வேலை நாட்கள்</small>
+          <strong id="days">0</strong>
+        </div>
+        <div class="stat-card">
+          <small id="statAdvancesLabel">பெற்ற முன்பணம்</small>
+          <strong id="advancesTotal">₹0</strong>
+        </div>
+        <div class="stat-card stat-highlight">
+          <small id="statPendingLabel">நிலுவை சம்பளம்</small>
+          <strong id="pending">₹0</strong>
+        </div>
+      </div>
+
+      <div id="employersSection" class="subsection">
+        <h3 id="employersSubheading" class="subsection-title">முதலாளிகள் மேலாண்மை</h3>
+        <div id="employerRows" class="employer-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="employerHeading">
+      <h2 id="employerHeading">புதிய முதலாளியைச் சேர்க்கவும்</h2>
+      <p id="employerFormIntro" class="muted form-intro">வீட்டு முதலாளியின் பெயர் மற்றும் ஒப்பந்த மாதச் சம்பளத்தைச் சேர்க்கவும்.</p>
+
+      <form id="employerForm" class="employer-form" aria-labelledby="employerHeading" novalidate>
+        <div class="field">
+          <label id="empNameLabel" for="empName">முதலாளியின் பெயர் <span aria-hidden="true">*</span></label>
+          <input
+            id="empName"
+            name="name"
+            type="text"
+            required
+            maxlength="80"
+            autocomplete="name"
+            enterkeyhint="next"
+            data-error="empNameError"
+            placeholder="எ.கா. பிரியா"
+          >
+          <div id="empNameError" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> <span id="empNameErrorText">முதலாளியின் பெயரை உள்ளிடவும்.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="empSalaryLabel" for="empSalary">மாதச் சம்பளம் (₹) <span aria-hidden="true">*</span></label>
+          <input
+            id="empSalary"
+            name="monthly_salary"
+            type="number"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            required
+            enterkeyhint="done"
+            data-error="empSalaryError"
+            placeholder="எ.கா. 3000"
+          >
+          <div id="empSalaryError" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> <span id="empSalaryErrorText">0 அல்லது அதற்கு மேற்பட்ட சரியான சம்பளத் தொகையை உள்ளிடவும்.</span>
+          </div>
+        </div>
+
+        <div class="employer-submit">
+          <button id="addEmployerBtn" type="submit" class="primary">சேர்க்கவும்</button>
+        </div>
+      </form>
+      <p id="employerFormStatus" class="form-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="historySection" class="panel" aria-labelledby="historyHeading">
+      <div class="sectionhead">
+        <div>
+          <h2 id="historyHeading">பரிவர்த்தனை வரலாறு</h2>
+          <p id="historySubtitle" class="muted month-label">வருகை, முன்பணம் மற்றும் சம்பளப் பதிவுகள்</p>
+        </div>
+        <select id="historyFilter" class="filter-select" aria-label="Filter entries">
+          <option id="filterAllOpt" value="">அனைத்தும்</option>
+          <option id="filterAttOpt" value="attendance">வருகை</option>
+          <option id="filterAdvOpt" value="advance">முன்பணம்</option>
+          <option id="filterPayOpt" value="payment">சம்பளம் பெற்றது</option>
+        </select>
+      </div>
+      <div id="historyList" class="history-list" aria-live="polite"></div>
+    </section>
+
+    <footer id="footerText">
+      HisaabSaathi – Your Work. Your Income. Your Voice. • மாதச் சம்பளம் நிலையான ஒப்பந்தத் தொகை. நிலுவை = மாதச் சம்பளம் − முன்பணம் − பெற்றது.
+    </footer>
+  </main>
+
+  <dialog id="entryDialog" closedby="any" aria-labelledby="entryDialogTitle">
+    <div class="dialog-head">
+      <h1 id="entryDialogTitle">புதிய பதிவு சேர்க்கவும்</h1>
+      <button id="closeEntryDialog" type="button" class="icon-close" aria-label="Close">✕</button>
+    </div>
+
+    <form id="entryForm" novalidate>
+      <div class="field">
+        <label id="entryEmployerLabel" for="entryEmployer">முதலாளி <span aria-hidden="true">*</span></label>
+        <select id="entryEmployer" name="employer_id" required data-error="entryEmployerError"></select>
+        <div id="entryEmployerError" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> <span id="entryEmployerErrorText">ஒரு முதலாளியைத் தேர்ந்தெடுக்கவும்.</span>
+        </div>
+      </div>
+
+      <fieldset class="radio-group">
+        <legend id="entryTypeLegend">பதிவு வகை</legend>
+        <label class="radio-option">
+          <input type="radio" name="entry_type" value="attendance" checked>
+          <span id="radioAttLabel">வருகை (வேலை நாள்)</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="entry_type" value="advance">
+          <span id="radioAdvLabel">முன்பணம் (Advance)</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="entry_type" value="payment">
+          <span id="radioPayLabel">சம்பளம் பெற்றது (Payment)</span>
+        </label>
+      </fieldset>
+
+      <div id="entryAmountField" class="field" hidden>
+        <label id="entryAmountLabel" for="entryAmount">தொகை (₹) <span aria-hidden="true">*</span></label>
+        <input
+          id="entryAmount"
+          name="amount"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          data-error="entryAmountError"
+          placeholder="எ.கா. 500"
+        >
+        <div id="entryAmountError" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> <span id="entryAmountErrorText">1 ரூபாய் அல்லது அதற்கு மேற்பட்ட தொகையை உள்ளிடவும்.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="entryDateLabel" for="entryDate">தேதி</label>
+        <input id="entryDate" name="entry_date" type="date">
+      </div>
+
+      <div class="field">
+        <label id="entryNoteLabel" for="entryNote">குறிப்பு (விருப்பம்)</label>
+        <input id="entryNote" name="note" type="text" maxlength="200" placeholder="எ.கா. மதியம் கூடுதல் வேலை">
+      </div>
+
+      <div id="entryConfirmBox" class="confirm-box" hidden>
+        <p id="entryConfirmText" class="confirm-text"></p>
+      </div>
+
+      <p id="entryFormStatus" class="form-status" role="status" aria-live="polite"></p>
+
+      <div class="dialog-actions">
+        <button id="cancelEntryBtn" type="button" class="ghost">ரத்து செய்</button>
+        <button id="saveEntryBtn" type="submit" class="primary">தொடர்க</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
